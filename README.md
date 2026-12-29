@@ -1,5 +1,30 @@
 # MedBot — Greek hospital inventory agent
 
+## Πώς να τρέξετε το MedBot στα Windows
+
+Το MedBot είναι μια προσομοίωση νοσοκομειακού αποθέματος που δέχεται εντολές στα ελληνικά. Για την πρώτη εγκατάσταση χρειάζεστε Python 3.10 ή νεότερη και σύνδεση στο διαδίκτυο.
+
+1. Κάντε δεξί κλικ στο ZIP και επιλέξτε **Εξαγωγή όλων**. Ανοίξτε τον φάκελο που περιέχει τα `gradio_app.py` και `requirements.txt`. Στη γραμμή διευθύνσεων της Εξερεύνησης αρχείων γράψτε `powershell` και πατήστε Enter.
+2. Για την αρχική εγκατάσταση εκτελέστε τις δύο εντολές με τη σειρά. Περιμένετε να ολοκληρωθεί η καθεμία.
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+3. Για να ξεκινήσετε την εφαρμογή, εκτελέστε την παρακάτω εντολή. Σε κάθε επόμενη χρήση αρκεί να την εκτελέσετε από τον ίδιο φάκελο.
+
+   ```powershell
+   .\.venv\Scripts\python.exe gradio_app.py
+   ```
+
+4. Αφήστε το PowerShell ανοιχτό και ανοίξτε στον browser την τοπική διεύθυνση που εμφανίζει, συνήθως `http://127.0.0.1:7860`.
+5. **Για δοκιμή χωρίς κλειδί Gemini**, στο πεδίο **NLU approach (LLM modes use Gemini cloud)** επιλέξτε **Rule-based**. Στην καρτέλα **Συνομιλία** γράψτε «Έλεγξε αν υπάρχουν 10 σύριγγες 5ml» και πατήστε **Αποστολή**. Στην καρτέλα **Απόθεμα** μπορείτε να δείτε τις ποσότητες.
+
+Για να κλείσετε την εφαρμογή, πατήστε **Ctrl+C** στο PowerShell.
+
+**Προαιρετική δοκιμή με Gemini.** Για να χρησιμοποιήσετε την προεπιλεγμένη λειτουργία **Single LLM Agent**, δημιουργήστε δίπλα στο `gradio_app.py` ένα αρχείο με όνομα ακριβώς `.env`. Γράψτε μέσα `GEMINI_API_KEY=το_δικό_σας_κλειδί`, αντικαταστήστε το κείμενο μετά το `=` με το κλειδί σας, αποθηκεύστε και επανεκκινήστε την εφαρμογή. Αυτή η λειτουργία χρειάζεται σύνδεση στο διαδίκτυο.
+
 MedBot extends the existing Greek hospital microworld into a tool-using assistant. Greek commands are grounded in the inventory, converted to ordered action requests, checked by a deterministic planner and tool registry, and executed against the microworld. Successful mutations are persisted to SQLite. The interface and user-facing responses are Greek.
 
 This is a synthetic academic simulator, not a clinical system. Roles and authorization in the Gradio page are demonstration controls, and the interaction checks are synthetic examples.
