@@ -1,96 +1,79 @@
-# MedBot — Greek hospital inventory agent
+# MedBot
 
-## Πώς να τρέξετε το MedBot στα Windows
+MedBot is an academic simulator for managing hospital inventory through Greek-language commands. A user can ask how much stock is available, locate an item, or request supplies. The dashboard shows the assistant’s response, the tools selected to carry out the request, and the resulting inventory. All examples use synthetic data.
 
-Το MedBot είναι μια προσομοίωση νοσοκομειακού αποθέματος που δέχεται εντολές στα ελληνικά. Για την πρώτη εγκατάσταση χρειάζεστε Python 3.10 ή νεότερη και σύνδεση στο διαδίκτυο.
+## Run the dashboard on Windows
 
-1. Κάντε δεξί κλικ στο ZIP και επιλέξτε **Εξαγωγή όλων**. Ανοίξτε τον φάκελο που περιέχει τα `gradio_app.py` και `requirements.txt`. Στη γραμμή διευθύνσεων της Εξερεύνησης αρχείων γράψτε `powershell` και πατήστε Enter.
-2. Για την αρχική εγκατάσταση εκτελέστε τις δύο εντολές με τη σειρά. Περιμένετε να ολοκληρωθεί η καθεμία.
+Use **64-bit Python 3.12**, an internet connection for the initial installation, and a web browser. The dashboard runs on your computer. You can try the **Rule-based** mode without an API key.
+
+1. On the [GitHub repository page](https://github.com/kwstakhc/MedBot), select **Code → Download ZIP**. If you already have the ZIP by email, start with that file.
+2. Right-click the ZIP and choose **Extract All**. Open the extracted folder containing `gradio_app.py` and `requirements.txt`. In File Explorer, type `powershell` in the address bar and press Enter. This opens a terminal in the correct folder.
+3. Create a virtual environment and install the dependencies. Run each line separately and wait for it to finish.
 
    ```powershell
-   python -m venv .venv
+   py -3.12 -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
-3. Για να ξεκινήσετε την εφαρμογή, εκτελέστε την παρακάτω εντολή. Σε κάθε επόμενη χρήση αρκεί να την εκτελέσετε από τον ίδιο φάκελο.
+4. Start the dashboard.
 
    ```powershell
    .\.venv\Scripts\python.exe gradio_app.py
    ```
 
-4. Αφήστε το PowerShell ανοιχτό και ανοίξτε στον browser την τοπική διεύθυνση που εμφανίζει, συνήθως `http://127.0.0.1:7860`.
-5. **Για δοκιμή χωρίς κλειδί Gemini**, στο πεδίο **NLU approach (LLM modes use Gemini cloud)** επιλέξτε **Rule-based**. Στην καρτέλα **Συνομιλία** γράψτε «Έλεγξε αν υπάρχουν 10 σύριγγες 5ml» και πατήστε **Αποστολή**. Στην καρτέλα **Απόθεμα** μπορείτε να δείτε τις ποσότητες.
+5. Keep PowerShell open. In your browser, open the **local URL printed in the terminal**, usually `http://127.0.0.1:7860`. Under **NLU approach (LLM modes use Gemini cloud)**, change the default **Single LLM Agent** to **Rule-based** for your first session.
 
-Για να κλείσετε την εφαρμογή, πατήστε **Ctrl+C** στο PowerShell.
+To stop the server, press **Ctrl+C** in PowerShell. On subsequent visits, open PowerShell in the same folder and repeat steps 4 and 5.
 
-**Προαιρετική δοκιμή με Gemini.** Για να χρησιμοποιήσετε την προεπιλεγμένη λειτουργία **Single LLM Agent**, δημιουργήστε δίπλα στο `gradio_app.py` ένα αρχείο με όνομα ακριβώς `.env`. Γράψτε μέσα `GEMINI_API_KEY=το_δικό_σας_κλειδί`, αντικαταστήστε το κείμενο μετά το `=` με το κλειδί σας, αποθηκεύστε και επανεκκινήστε την εφαρμογή. Αυτή η λειτουργία χρειάζεται σύνδεση στο διαδίκτυο.
+## Try a stock inquiry
 
-MedBot extends the existing Greek hospital microworld into a tool-using assistant. Greek commands are grounded in the inventory, converted to ordered action requests, checked by a deterministic planner and tool registry, and executed against the microworld. Successful mutations are persisted to SQLite. The interface and user-facing responses are Greek.
+Leave the role set to `nurse` and the location set to **Φαρμακείο** (Pharmacy). In the **Συνομιλία** (Chat) tab, enter the following question and select **Αποστολή** (Send).
 
-This is a synthetic academic simulator, not a clinical system. Roles and authorization in the Gradio page are demonstration controls, and the interaction checks are synthetic examples.
+> Πόσες σύριγγες 5ml έχουμε;
 
-## Current implementation
+This asks “How many 5 mL syringes do we have?” The reply reports the available quantity. Expand **Σχέδιο και ίχνος εκτέλεσης** (Plan and execution trace) to see the `inventory.check_stock` tool. Open **Απόθεμα** (Inventory) to inspect quantities by batch and location. A stock inquiry leaves the quantities unchanged.
 
-- Rule-based Greek/English intent and slot parsing, entity grounding, clarification, context references and conditional multi-step plans.
-- Optional Gemini semantic fallback. The language model returns schema-validated JSON; it cannot access or mutate the world or database.
-- **Single LLM Agent** option: one Gemini 3.8 Flash cloud request returns explicit registered tool names and a structured multi-step plan, which is validated before the shared deterministic executor runs.
-- A tool registry validates tool names, object identifiers, explicit mutation quantities, result fields and argument types before deterministic planner execution.
-- The Single-LLM trace preserves the raw model proposal alongside the validated plan; a dry-run preflight checks predictable tool failures on an isolated world copy before live execution.
-- SQLite persistence for inventory snapshots and tool execution events, including a single transaction for each successful mutation.
-- Gradio dashboard for the simulated role, NLU mode, plan/tool trace, planner outcomes and inventory.
-- A cleaned 304-record intent/BIO dataset and 23 independently annotated agent scenarios. The data audit checks utterance and template-family leakage.
+**Verified first run.** With a fresh copy of the public repository on Windows, Python 3.12.3, and Gradio 6.34.0, the dashboard opened locally and this request returned 60 syringes from the initial inventory. The check used Rule-based mode without an API key.
 
-The existing ML, CRF and embedding modules remain experimental/legacy code. The live `UnifiedResolver` currently uses the deterministic planner, with an opt-in Gemini fallback; a full classical ML/embedding-to-agent baseline and a four-configuration thesis comparison are not complete.
+## Choose a processing mode
 
-## Install
+| Dashboard option | How MedBot handles a command | Requirements |
+| --- | --- | --- |
+| **Rule-based** | Parses the command locally and executes the matching inventory tools. | Works offline after installation. |
+| **Hybrid (Gemini cloud)** | Uses the local parser first and requests a Gemini interpretation when confidence is low. | An internet connection and a Gemini API key for cloud requests. |
+| **Single LLM Agent** (default) | Asks Gemini to propose a sequence of tools. MedBot validates the plan before executing it locally. | An internet connection, a Gemini API key, and access to a configured model. |
 
-Use Python 3.10 or newer from the project root:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-The dashboard starts in **Single LLM Agent** mode using Google's Gemini Developer API and `gemini-3.8-flash`. Open or create `.env` beside `gradio_app.py`. Paste your key immediately after the equals sign and save the file.
+For either cloud mode, create a plain-text file named exactly `.env` beside `gradio_app.py`. Add the line below, replace the placeholder with your own key, save the file, and restart the dashboard. Keep this file private. Cloud requests include the redacted command and relevant simulation context. [Model configuration](docs/model_configuration.md)
 
 ```dotenv
-GEMINI_API_KEY=
+GEMINI_API_KEY=your_api_key_here
 ```
 
-Gemini receives the redacted command, inventory catalog, zone names, tool definitions and limited dialogue context. MedBot validates the response and executes approved tools locally. Rule-based mode works offline. Hybrid uses the same Gemini API key for low-confidence semantic parses. The legacy CRF/embedding/transformer experiments need `requirements-legacy-models.txt` and may download model data.
+## Troubleshooting
 
-## Run
+| What you see | What to do |
+| --- | --- |
+| PowerShell cannot find `py` or reports that Python 3.12 is unavailable. | Install [Python for Windows](https://www.python.org/downloads/windows/) with the Python launcher, reopen PowerShell, and check that `py -3.12 --version` prints a 3.12 version. |
+| Python cannot find `gradio_app.py` or pip cannot find `requirements.txt`. | Open the extracted folder that contains both files, then open PowerShell from its address bar. |
+| The browser cannot connect to the dashboard. | Check that the launch command is still running and use the exact local URL it prints. The port may differ if another application is already using 7860. |
+| The dashboard opens but the first command reports a Gemini error. | Select **Rule-based** and send the command again. For a cloud session, check the key, model access, and connection. |
+
+## Implementation and evaluation
+
+The Gradio interface passes commands to a planner and a registry of inventory tools. The local executor checks tool arguments and simulation rules before applying a change. Inventory snapshots persist between sessions in `data/medbot.sqlite3`. Set `MEDBOT_DB_PATH` before launch to choose a different database. The simulated roles and authorization controls are intended for academic demonstrations.
+
+To run the regression suite, audit the dataset, or evaluate the annotated scenarios, run the corresponding command from the project folder. These commands are optional for dashboard users.
 
 ```powershell
-python -m pytest -q
-python -m src.audit_dataset
-python -m src.evaluate_agent --output benchmark_agent
-python gradio_app.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m src.audit_dataset
+.\.venv\Scripts\python.exe -m src.evaluate_agent --output benchmark_agent
 ```
 
-To recreate the dataset and train the legacy NLU baselines before evaluating them:
+The evaluator writes `benchmark_agent.csv` and `benchmark_agent.md`. The scenario set is small and intended for development. The optional legacy training experiments use additional packages listed in `requirements-legacy-models.txt`.
 
-```powershell
-python -m src.generate_dataset
-python -m src.audit_dataset
-python -m src.train_intent_classifier
-python -m src.train_slot_tagger
-```
-
-Open `http://127.0.0.1:7860` for the dashboard. Set `MEDBOT_DB_PATH` to use a different SQLite file. `python -m src.evaluate_agent --nlu-mode "Hybrid (Gemini cloud)" --output benchmark_hybrid` runs the optional mode; results are only meaningful when Gemini/model availability is recorded and confirmed.
-
-The Single-LLM planner has mock-based regression tests. Its guards reject unrequested mutations, unsupported entities, quantities or locations, and incompatible tool choices without silently rewriting the model's semantic prediction. The full pytest suite passes (**97 tests**); consult `docs/model_configuration.md`, `docs/single_llm_stabilization.md` and `docs/testing.md` for the configuration, corrections and test limits. Benchmarking remains separate from these development checks.
-
-`benchmark_agent.csv` and `benchmark_agent.md` are generated measured outputs, not prefilled claims. The checked-in `benchmark_smoke.*` files are old NLU-only smoke results and do not represent current end-to-end results. The scenario set is small and development-oriented; use the methodology and compliance documents before citing metrics in a thesis.
-
-## Project map
-
-- `src/command_planner.py`, `src/unified_resolver.py`: read-only NLU grounding and plan construction.
-- `src/agent.py`, `src/tools/registry.py`: ordered orchestration, tool selection, validation, execution and traces.
-- `src/single_llm_agent.py`: independent one-call LLM planning path; see `docs/model_configuration.md`.
-- `src/planner.py`, `src/world.py`: deterministic rules and hospital microworld.
-- `src/persistence.py`: local SQLite persistence.
-- `gradio_app.py`: demonstration UI.
-- `src/evaluate_agent.py`, `data/agent_scenarios.json`: end-to-end evaluator and annotated scenarios.
-- `THESIS_COMPLIANCE.md`, `docs/`: requirement traceability, architecture, data, evaluation and tests.
+- [Architecture and execution flow](docs/architecture.md)
+- [Inventory tools and validation](docs/tool_registry.md)
+- [Dataset and annotations](docs/dataset.md)
+- [Evaluation methodology](docs/experimental_methodology.md)
+- [Tests and coverage limits](docs/testing.md)
