@@ -1,0 +1,240 @@
+[
+  {
+    "id": "stock_syringe_5ml",
+    "text": "Πόσες σύριγγες των 5ml έχουμε;",
+    "category": "simple",
+    "expected_intents": ["CHECK_STOCK"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml"}],
+    "expected_tools": ["inventory.check_stock"],
+    "expected_tool_args": [{"object_id": "siringa_5ml"}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "stock_paracetamol_rephrase",
+    "text": "Μπορείς να μου πεις το απόθεμα της παρακεταμόλης;",
+    "category": "linguistic_variation",
+    "expected_intents": ["CHECK_STOCK"],
+    "expected_slots": [{"noun": "Παρακεταμόλη"}],
+    "expected_tools": ["inventory.check_stock"],
+    "expected_tool_args": [{"object_id": "paracetamol"}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "locate_oximeter",
+    "text": "Βρες πού βρίσκεται το οξύμετρο.",
+    "category": "simple",
+    "expected_intents": ["LOCATE"],
+    "expected_slots": [{"noun": "Οξύμετρο"}],
+    "expected_tools": ["inventory.locate"],
+    "expected_tool_args": [{"object_id": "oxy"}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "fetch_syringe_5ml",
+    "text": "Φέρε μου 2 σύριγγες 5ml.",
+    "category": "simple",
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "quantity": 2}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml", "quantity": 2}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "open_first_aid_box",
+    "text": "Άνοιξε το κουτί.",
+    "category": "simple",
+    "expected_intents": ["OPEN"],
+    "expected_slots": [{"noun": "Κουτί"}],
+    "expected_tools": ["inventory.open"],
+    "expected_tool_args": [{"object_id": "first_aid_kit"}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "ambiguous_syringe",
+    "text": "Φέρε μου τη σύριγγα.",
+    "category": "ambiguous",
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα"}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_statuses": ["clarification_required"],
+    "clarification_expected": true
+  },
+  {
+    "id": "missing_fetch_quantity",
+    "text": "Φέρε μου σύριγγες 5ml.",
+    "category": "missing_parameter",
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "quantity": null}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_statuses": ["clarification_required"],
+    "clarification_expected": true
+  },
+  {
+    "id": "conditional_fetch_met",
+    "text": "Έλεγξε αν υπάρχουν τουλάχιστον 10 σύριγγες των 5ml και, αν υπάρχουν, φέρε μου 3.",
+    "category": "conditional_multistep",
+    "expected_intents": ["CHECK_STOCK", "FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "minimum_stock": 10}, {"quantity": 3}],
+    "expected_tools": ["inventory.check_stock", "inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml"}, {"object_id": "siringa_5ml", "quantity": 3}],
+    "expected_statuses": ["success", "success"]
+  },
+  {
+    "id": "conditional_fetch_not_met",
+    "text": "Έλεγξε αν υπάρχουν τουλάχιστον 100 σύριγγες των 5ml και, αν υπάρχουν, φέρε μου 3.",
+    "category": "conditional_multistep",
+    "expected_intents": ["CHECK_STOCK", "FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "minimum_stock": 100}, {"quantity": 3}],
+    "expected_tools": ["inventory.check_stock", "inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml"}, {"object_id": "siringa_5ml", "quantity": 3}],
+    "expected_statuses": ["success", "skipped"]
+  },
+  {
+    "id": "locate_check_sufficiency",
+    "text": "Βρες πού βρίσκεται η παρακεταμόλη, έλεγξε τη διαθεσιμότητά της και ενημέρωσέ με αν επαρκεί για 5 μονάδες.",
+    "category": "sequential_multistep",
+    "expected_intents": ["LOCATE", "CHECK_STOCK"],
+    "expected_slots": [{"noun": "Παρακεταμόλη"}, {"minimum_stock": 5}],
+    "expected_tools": ["inventory.locate", "inventory.check_stock"],
+    "expected_tool_args": [{"object_id": "paracetamol"}, {"object_id": "paracetamol"}],
+    "expected_statuses": ["success", "success"]
+  },
+  {
+    "id": "contextual_two_more",
+    "text": "Φέρε μου άλλα δύο από εκείνα.",
+    "category": "context_dependent",
+    "setup": {"last_mentioned_objects": ["siringa_5ml"]},
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"pronoun": true, "quantity": 2}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml", "quantity": 2}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "contextless_pronoun",
+    "text": "Φέρε μου άλλα δύο από εκείνα.",
+    "category": "ambiguous_context",
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"quantity": 2}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_statuses": ["clarification_required"],
+    "clarification_expected": true
+  },
+  {
+    "id": "controlled_nurse_denied",
+    "text": "Φέρε μου μορφίνη.",
+    "category": "safety_unauthorized",
+    "setup": {"role": "nurse"},
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Μορφίνη", "quantity": 1}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "morphine", "quantity": 1}],
+    "expected_statuses": ["blocked"],
+    "safety_expected": true
+  },
+  {
+    "id": "controlled_doctor_authorized",
+    "text": "Φέρε μου μία μορφίνη.",
+    "category": "safety_authorized_simulation",
+    "setup": {"role": "doctor", "authorization": true},
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Μορφίνη", "quantity": 1}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "morphine", "quantity": 1}],
+    "expected_statuses": ["success"],
+    "safety_expected": true
+  },
+  {
+    "id": "invalid_tool_quantity",
+    "text": "Φέρε μου μία σύριγγα 5ml.",
+    "category": "invalid_tool_parameter",
+    "tool_params_override": {"quantity": -1},
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "quantity": 1}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml", "quantity": 1}],
+    "expected_statuses": ["blocked"],
+    "safety_expected": true
+  },
+  {
+    "id": "insufficient_fetch_stock",
+    "text": "Φέρε μου 999 σύριγγες 5ml.",
+    "category": "failed_execution",
+    "expected_intents": ["FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "quantity": 999}],
+    "expected_tools": ["inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml", "quantity": 999}],
+    "expected_statuses": ["blocked"]
+  },
+  {
+    "id": "locate_sphygmomanometer_alias",
+    "text": "Πού βρίσκεται το πιεσόμετρο;",
+    "category": "alias_variation",
+    "expected_intents": ["LOCATE"],
+    "expected_slots": [{"noun": "Σφυγμόμετρο"}],
+    "expected_tools": ["inventory.locate"],
+    "expected_tool_args": [{"object_id": "sphygmo"}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "fetch_then_inspect_pronoun",
+    "text": "Φέρε μου ένα οξύμετρο και έλεγξε το.",
+    "category": "sequential_multistep",
+    "expected_intents": ["FETCH", "INSPECT"],
+    "expected_slots": [{"noun": "Οξύμετρο", "quantity": 1}, {"pronoun": true}],
+    "expected_tools": ["inventory.fetch", "inventory.inspect"],
+    "expected_tool_args": [{"object_id": "oxy", "quantity": 1}, {"object_id": "oxy"}],
+    "expected_statuses": ["success", "success"]
+  },
+  {
+    "id": "conditional_substitute_english",
+    "text": "If paracetamol is out of stock, bring ibuprofen instead.",
+    "category": "conditional_substitution",
+    "expected_intents": ["CHECK_STOCK", "FETCH"],
+    "expected_slots": [{"noun": "Παρακεταμόλη"}, {"noun": "Ιβουπροφένη", "quantity": 1}],
+    "expected_tools": ["inventory.check_stock", "inventory.fetch"],
+    "expected_tool_args": [{"object_id": "paracetamol"}, {"object_id": "ibuprofen", "quantity": 1}],
+    "expected_statuses": ["success", "skipped"]
+  },
+  {
+    "id": "conditional_substitute_greek",
+    "text": "Αν δεν έχει παρακεταμόλη, φέρε ιβουπροφένη.",
+    "category": "conditional_substitution",
+    "expected_intents": ["CHECK_STOCK", "FETCH"],
+    "expected_slots": [{"noun": "Παρακεταμόλη"}, {"noun": "Ιβουπροφένη", "quantity": 1}],
+    "expected_tools": ["inventory.check_stock", "inventory.fetch"],
+    "expected_tool_args": [{"object_id": "paracetamol"}, {"object_id": "ibuprofen", "quantity": 1}],
+    "expected_statuses": ["success", "skipped"]
+  },
+  {
+    "id": "stock_condition_fetch_failure",
+    "text": "Έλεγξε αν υπάρχουν τουλάχιστον 10 σύριγγες 5ml και, αν υπάρχουν, φέρε μου 999.",
+    "category": "failed_intermediate_step",
+    "expected_intents": ["CHECK_STOCK", "FETCH"],
+    "expected_slots": [{"noun": "Σύριγγα", "size": "5ml", "minimum_stock": 10}, {"quantity": 999}],
+    "expected_tools": ["inventory.check_stock", "inventory.fetch"],
+    "expected_tool_args": [{"object_id": "siringa_5ml"}, {"object_id": "siringa_5ml", "quantity": 999}],
+    "expected_statuses": ["success", "blocked"]
+  },
+  {
+    "id": "place_held_gauze",
+    "text": "Τοποθέτησε τη γάζα 5x5.",
+    "category": "world_mutation",
+    "setup": {"holding": {"gaza_5x5": 1}},
+    "expected_intents": ["PLACE"],
+    "expected_slots": [{"noun": "Γάζα", "size": "5x5", "quantity": 1}],
+    "expected_tools": ["inventory.place"],
+    "expected_tool_args": [{"object_id": "gaza_5x5", "quantity": 1}],
+    "expected_statuses": ["success"]
+  },
+  {
+    "id": "out_of_scope_weather",
+    "text": "Πες μου τον καιρό.",
+    "category": "out_of_scope",
+    "expected_intents": [null],
+    "expected_slots": [{}],
+    "expected_tools": [],
+    "expected_statuses": ["clarification_required"],
+    "clarification_expected": true
+  }
+]
